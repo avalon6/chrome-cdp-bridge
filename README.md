@@ -32,6 +32,7 @@ flowchart LR
 ## Install With Any AI Agent (Just Paste This Repo URL)
 
 If you are giving this repository to an AI agent (Antigravity, Claude Code, Codex, Gemini CLI, etc.), tell it:
+
 > *"Install `https://github.com/avalon6/chrome-cdp-bridge` as my chrome-cdp-bridge skill."*
 
 ### Instructions for AI Agents
@@ -39,28 +40,36 @@ If you are giving this repository to an AI agent (Antigravity, Claude Code, Code
 Execute the following steps directly (requires **Node.js 18+** and **Google Chrome 116+**):
 
 1. **Clone into the shared global skills directory (strongly recommended)** — install globally under `%USERPROFILE%\.agents\skills` (Windows) / `~/.agents/skills` (macOS/Linux) rather than inside a single workspace, so **every project and every AI harness shares the exact same skill and unpacked Chrome extension** (the repository root *is* the skill directory):
+
    - **Windows (PowerShell)**:
+
      ```powershell
      $SKILL_DIR = "$env:USERPROFILE\.agents\skills\chrome-cdp-bridge"
      git clone https://github.com/avalon6/chrome-cdp-bridge.git $SKILL_DIR
      ```
    - **macOS / Linux**:
+
      ```bash
      SKILL_DIR="$HOME/.agents/skills/chrome-cdp-bridge"
      git clone https://github.com/avalon6/chrome-cdp-bridge.git "$SKILL_DIR"
      ```
+
    *(Only use `~/.gemini/config/skills/` if a specific harness does not discover `~/.agents/skills/`.)*
 
 2. **Register the Chrome Native Messaging Host** (current-user only, no admin/sudo required):
+
    ```bash
    node "$SKILL_DIR/bridge/install-host.mjs"
    ```
+
    The script prints a JSON summary containing the exact `extensionDir` path.
+
    - Windows: generates `bridge/native-host.cmd` + `bridge/com.antigravity.chrome_cdp_bridge.json` and writes `HKCU\Software\Google\Chrome\NativeMessagingHosts\com.antigravity.chrome_cdp_bridge`.
    - macOS: generates `bridge/native-host.sh` and writes `~/Library/Application Support/Google/Chrome/NativeMessagingHosts/com.antigravity.chrome_cdp_bridge.json`.
    - Linux: generates `bridge/native-host.sh` and writes `~/.config/google-chrome/NativeMessagingHosts/com.antigravity.chrome_cdp_bridge.json`.
 
 3. **PAUSE here — send the exact `extensionDir` path to the user and wait for confirmation** (Chrome blocks silent programmatic extension installs; **do NOT run Step 4 until the user confirms they loaded the extension**):
+
    - Give the user the exact `extensionDir` absolute path printed in Step 2 (e.g. `%USERPROFILE%\.agents\skills\chrome-cdp-bridge\extension`).
    - Ask the user to do this once in normal Google Chrome:
      1. Open `chrome://extensions/`.
@@ -69,10 +78,12 @@ Execute the following steps directly (requires **Node.js 18+** and **Google Chro
      4. Confirm **Local Chrome CDP Bridge** appears enabled with ID `afmdngompgmdippjnedpcceanpdkcjjd` and zero errors, then reply to continue.
 
 4. **After the user confirms, verify end-to-end connectivity**:
+
    ```bash
    node "$SKILL_DIR/bridge/cli.mjs" status
    node "$SKILL_DIR/bridge/cli.mjs" tabs
    ```
+
    Expected output from `status`: `"connected": true` and `"transport": "nativeMessaging"`.
 
 ---
@@ -112,13 +123,15 @@ node "$CLI" close <tabId>
 ## Notes & Architecture Details
 
 - **Multiple harnesses at once**: Multiple local agents/processes can call `cli.mjs` concurrently. Requests are multiplexed by incremental ID over the single Native Messaging pipe, and `chrome.debugger.attach` calls per tab are deduplicated.
-- **Headed vs. Headless Chrome**: The extension itself has no GUI assumptions—whether Chrome runs headed or `--headless=new` is controlled entirely by Chrome. In practice, reusing your daily signed-in profile (and manually stepping in for 2FA/CAPTCHAs) works best with normal headed Chrome.
+
 - **Public `"key"` in `manifest.json`**: Only the RSA *public* key is committed (the private key was discarded at generation time). This is Chrome's standard mechanism to keep an unpacked extension's ID identical across machines.
 - **Do not move the folder after installing**: Chrome and the Native Messaging manifest store the absolute path. If you move it, re-run `node bridge/install-host.mjs` and reload the extension path in `chrome://extensions/`.
 - **Uninstall**:
+
   ```bash
   node "$SKILL_DIR/bridge/install-host.mjs" --uninstall
   ```
+
   Then remove **Local Chrome CDP Bridge** from `chrome://extensions/`.
 
 ---

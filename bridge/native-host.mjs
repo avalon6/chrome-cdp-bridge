@@ -5,6 +5,7 @@ import path from 'node:path';
 
 const HOST = '127.0.0.1';
 const PORT = 37199;
+const ALLOWED_HOSTS = new Set([`${HOST}:${PORT}`, `localhost:${PORT}`]);
 const MAX_INCOMING_BYTES = 64 * 1024 * 1024;
 const NATIVE_WRITE_LIMIT = 768 * 1024;
 const CHUNK_SIZE = 512 * 1024;
@@ -107,9 +108,10 @@ function callExtension(action, params = {}, timeoutMs = 30000) {
 
 const server = http.createServer(async (req, res) => {
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  if (req.headers.origin) {
+  const hostHeader = String(req.headers.host || '').toLowerCase();
+  if (!ALLOWED_HOSTS.has(hostHeader) || req.headers.origin || req.headers['sec-fetch-site']) {
     res.statusCode = 403;
-    res.end(JSON.stringify({ ok: false, error: 'Cross-origin browser requests are rejected' }));
+    res.end(JSON.stringify({ ok: false, error: 'Browser or non-loopback Host requests are rejected' }));
     return;
   }
   if (req.method === 'GET' && req.url === '/api/status') {

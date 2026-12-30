@@ -21,6 +21,7 @@ Reuse the user's signed-in local Google Chrome session across any AI agent or ha
 Global installation under `%USERPROFILE%\.agents\skills\chrome-cdp-bridge` (Windows) or `~/.agents/skills/chrome-cdp-bridge` (macOS/Linux) is strongly recommended so all workspaces and harnesses share one copy.
 
 - **Windows (PowerShell)**:
+
   ```powershell
   $SKILL_DIR = @(
     "$env:USERPROFILE\.agents\skills\chrome-cdp-bridge",
@@ -30,6 +31,7 @@ Global installation under `%USERPROFILE%\.agents\skills\chrome-cdp-bridge` (Wind
   $CLI = "$SKILL_DIR\bridge\cli.mjs"
   ```
 - **macOS / Linux (bash/zsh)**:
+
   ```bash
   for d in "$HOME/.agents/skills/chrome-cdp-bridge" "./.agents/skills/chrome-cdp-bridge" "$HOME/.gemini/config/skills/chrome-cdp-bridge"; do
     [ -f "$d/bridge/cli.mjs" ] && SKILL_DIR="$d" && break
@@ -79,4 +81,5 @@ node "$CLI" close <tabId>
 - **PowerShell quoting**: Wrap JavaScript passed to `eval` in single quotes `'...'` and use double quotes `"..."` inside to avoid PowerShell variable expansion.
 - **SPA rendering**: After `open` or `navigate` reports `complete`, React/Vue data fetches may still be in flight; wait 1-2 seconds before calling `snapshot` or `eval`.
 - **Do not move the directory**: Chrome and the Native Messaging manifest store absolute paths. If moved, re-run `node "$SKILL_DIR/bridge/install-host.mjs"` and reload `extension/` in `chrome://extensions/`.
-- **Sensitive actions & bot checks**: On 2FA, Passkey, CAPTCHA, or high-risk account/financial confirmations, pause and let the user complete them manually in Chrome. Never bypass anti-bot verification.
+
+

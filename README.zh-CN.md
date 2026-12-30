@@ -23,6 +23,7 @@
 ## 让任意 AI 直接安装（仅需把本仓库链接发给 AI）
 
 把本仓库地址 `https://github.com/avalon6/chrome-cdp-bridge` 发给任意 AI Agent，并说：
+
 > *“帮我安装这个 chrome-cdp-bridge skill。”*
 
 ### 给 AI Agent 的标准安装步骤
@@ -30,28 +31,36 @@
 环境要求：**Node.js 18+**、**Google Chrome 116+**。
 
 1. **克隆到全局共享 Skill 目录（强烈推荐）**：明确建议全局安装到 `%USERPROFILE%\.agents\skills\chrome-cdp-bridge`（Windows）或 `~/.agents/skills/chrome-cdp-bridge`（macOS / Linux），**不要装在单个项目目录里**——这样所有工作区、所有 AI Harness 共用同一份 Skill 与 Chrome 扩展本体（仓库根目录即 Skill 目录）：
+
    - **Windows (PowerShell)**：
+
      ```powershell
      $SKILL_DIR = "$env:USERPROFILE\.agents\skills\chrome-cdp-bridge"
      git clone https://github.com/avalon6/chrome-cdp-bridge.git $SKILL_DIR
      ```
    - **macOS / Linux**：
+
      ```bash
      SKILL_DIR="$HOME/.agents/skills/chrome-cdp-bridge"
      git clone https://github.com/avalon6/chrome-cdp-bridge.git "$SKILL_DIR"
      ```
+
    *（仅在特定工具不扫描 `~/.agents/skills/` 时，再改用 `~/.gemini/config/skills/`。）*
 
 2. **注册 Native Messaging Host**（仅写入当前用户配置，无需管理员权限）：
+
    ```bash
    node "$SKILL_DIR/bridge/install-host.mjs"
    ```
+
    执行后会输出包含本机 `extensionDir` 绝对路径的 JSON 摘要：
+
    - **Windows**：生成 `bridge/native-host.cmd`、`bridge/com.antigravity.chrome_cdp_bridge.json`，并写入 `HKCU\Software\Google\Chrome\NativeMessagingHosts\com.antigravity.chrome_cdp_bridge`。
    - **macOS**：生成 `bridge/native-host.sh`，并写入 `~/Library/Application Support/Google/Chrome/NativeMessagingHosts/com.antigravity.chrome_cdp_bridge.json`。
    - **Linux**：生成 `bridge/native-host.sh`，并写入 `~/.config/google-chrome/NativeMessagingHosts/com.antigravity.chrome_cdp_bridge.json`。
 
 3. **在此暂停——将 `extensionDir` 绝对路径直接发给用户并等待确认**（Chrome 禁止程序静默安装未打包扩展；**在用户确认加载完成之前，不要提前执行第 4 步**）：
+
    - 将第 2 步输出的 `extensionDir` 绝对路径（例如 `%USERPROFILE%\.agents\skills\chrome-cdp-bridge\extension`）发给用户。
    - 引导用户在日常使用的 Google Chrome 中执行一次：
      1. 打开 `chrome://extensions/`。
@@ -60,10 +69,12 @@
      4. 确认出现 **Local Chrome CDP Bridge**（ID：`afmdngompgmdippjnedpcceanpdkcjjd`）、已启用且无报错后，回复确认即可继续。
 
 4. **收到用户确认后，验证连通性**：
+
    ```bash
    node "$SKILL_DIR/bridge/cli.mjs" status
    node "$SKILL_DIR/bridge/cli.mjs" tabs
    ```
+
    `status` 返回 `"connected": true` 且 `"transport": "nativeMessaging"` 即安装成功。
 
 ---
@@ -103,13 +114,15 @@ node "$CLI" close <tabId>
 ## 使用说明与常见问题
 
 - **多 Harness 并发**：多个 Agent 进程同时调用 `cli.mjs` 时，本地 Host 按自增请求 `id` 复用同一条 Native Messaging 通道，扩展端对同一 `tabId` 的 `chrome.debugger.attach` 做了并发去重。
-- **有头模式 vs 无头模式**：扩展本身不依赖界面（纯 Service Worker + CDP 1.3），有头或无头取决于 Chrome 启动方式；日常复用已登录 Profile 及手动处理 2FA/人机验证时直接使用正常有头 Chrome 即可。
+
 - **关于 `manifest.json` 中的 `"key"`**：提交的仅为 RSA **公钥**（私钥生成后已丢弃），是 Chrome 官方用于固定未打包扩展 ID 的标准字段。
 - **目录移动**：Chrome 与 Native Messaging 清单均记录了绝对路径。若移动目录，请重新运行 `node bridge/install-host.mjs` 并在 `chrome://extensions/` 重新加载。
 - **卸载**：
+
   ```bash
   node "$SKILL_DIR/bridge/install-host.mjs" --uninstall
   ```
+
   然后在 `chrome://extensions/` 中移除该扩展即可。
 - **日志排查**：Host 运行日志位于系统临时目录 `chrome-cdp-bridge-host.log`（Windows 为 `%TEMP%\chrome-cdp-bridge-host.log`）。
 
