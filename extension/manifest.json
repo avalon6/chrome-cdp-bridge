@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "Local Chrome CDP Bridge",
+  "version": "1.1.0",
+  "description": "Connects your signed-in Chrome profile to a local Node host via Chrome Native Messaging and chrome.debugger (CDP 1.3).",
+  "minimum_chrome_version": "116",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzZ5aBTbfKNfBrmVkoV25D+LErVZjF/MK/b4F6uywOKAnTU3BcPBGIDtv74AhYCv4l67rpYOfnkIQiz2AT5xg3vYvFpEgtJ2c67u2jPc8eAoa/Q6CoD2D/5VQfxvMlH2dq7vU5cKILyuA/mLExv1MefCV500nsOnSdZ1bn38qdRxPAJ+YtE4aBjdBHd955/u027i8e3hArmzJQkO7DkZ+CngGbSKFAhRc5lkRsw1cFFdfSVmxnzVK2V1boapcoHvr2Tv5JrUD1SDK1u2JyzlHXoh9TIOteiZNFdp0vY21UFrUnKEfmjmFucQjfvJTiZnqcHB0qjYM8DGcf/FAoyjtpwIDAQAB",
+  "permissions": [
+    "tabs",
+    "debugger",
+    "alarms",
+    "nativeMessaging"
+  ],
+  "action": {
+    "default_title": "Reconnect Local Chrome CDP Bridge"
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  }
+}
