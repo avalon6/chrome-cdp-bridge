@@ -182,6 +182,7 @@ function install(argv) {
       {
         ok: true,
         hostName: HOST_NAME,
+        extensionDir: EXT_DIR,
         nodeExe,
         wrapperPath: targets.wrapperPath,
         manifestPath: targets.manifestPath,

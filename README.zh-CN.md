@@ -29,7 +29,7 @@
 
 环境要求：**Node.js 18+**、**Google Chrome 116+**。
 
-1. **克隆到用户的全局 Skill 目录**（仓库根目录即 Skill 目录）：
+1. **克隆到全局共享 Skill 目录（强烈推荐）**：明确建议全局安装到 `%USERPROFILE%\.agents\skills\chrome-cdp-bridge`（Windows）或 `~/.agents/skills/chrome-cdp-bridge`（macOS / Linux），**不要装在单个项目目录里**——这样所有工作区、所有 AI Harness 共用同一份 Skill 与 Chrome 扩展本体（仓库根目录即 Skill 目录）：
    - **Windows (PowerShell)**：
      ```powershell
      $SKILL_DIR = "$env:USERPROFILE\.agents\skills\chrome-cdp-bridge"
@@ -40,23 +40,26 @@
      SKILL_DIR="$HOME/.agents/skills/chrome-cdp-bridge"
      git clone https://github.com/avalon6/chrome-cdp-bridge.git "$SKILL_DIR"
      ```
-   *（若使用 `~/.gemini/config/skills/` 也可直接克隆到该目录，`SKILL.md` 已兼容两者。）*
+   *（仅在特定工具不扫描 `~/.agents/skills/` 时，再改用 `~/.gemini/config/skills/`。）*
 
 2. **注册 Native Messaging Host**（仅写入当前用户配置，无需管理员权限）：
    ```bash
    node "$SKILL_DIR/bridge/install-host.mjs"
    ```
+   执行后会输出包含本机 `extensionDir` 绝对路径的 JSON 摘要：
    - **Windows**：生成 `bridge/native-host.cmd`、`bridge/com.antigravity.chrome_cdp_bridge.json`，并写入 `HKCU\Software\Google\Chrome\NativeMessagingHosts\com.antigravity.chrome_cdp_bridge`。
    - **macOS**：生成 `bridge/native-host.sh`，并写入 `~/Library/Application Support/Google/Chrome/NativeMessagingHosts/com.antigravity.chrome_cdp_bridge.json`。
    - **Linux**：生成 `bridge/native-host.sh`，并写入 `~/.config/google-chrome/NativeMessagingHosts/com.antigravity.chrome_cdp_bridge.json`。
 
-3. **引导用户在 Chrome 中加载一次已解压的扩展**（Chrome 禁止程序静默安装未打包扩展）：
-   - 打开日常使用的 Google Chrome，访问 `chrome://extensions/`。
-   - 打开右上角 **开发者模式**。
-   - 点击 **加载已解压的扩展程序**，选择 `<SKILL_DIR>/extension`。
-   - 确认出现 **Local Chrome CDP Bridge**（ID：`afmdngompgmdippjnedpcceanpdkcjjd`），已启用且无报错。
+3. **在此暂停——将 `extensionDir` 绝对路径直接发给用户并等待确认**（Chrome 禁止程序静默安装未打包扩展；**在用户确认加载完成之前，不要提前执行第 4 步**）：
+   - 将第 2 步输出的 `extensionDir` 绝对路径（例如 `%USERPROFILE%\.agents\skills\chrome-cdp-bridge\extension`）发给用户。
+   - 引导用户在日常使用的 Google Chrome 中执行一次：
+     1. 打开 `chrome://extensions/`。
+     2. 打开右上角 **开发者模式**。
+     3. 点击 **加载已解压的扩展程序**，选择上面给出的 `extensionDir` 目录。
+     4. 确认出现 **Local Chrome CDP Bridge**（ID：`afmdngompgmdippjnedpcceanpdkcjjd`）、已启用且无报错后，回复确认即可继续。
 
-4. **验证连通性**：
+4. **收到用户确认后，验证连通性**：
    ```bash
    node "$SKILL_DIR/bridge/cli.mjs" status
    node "$SKILL_DIR/bridge/cli.mjs" tabs

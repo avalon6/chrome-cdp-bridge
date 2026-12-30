@@ -16,20 +16,20 @@ description: "Reuse the user's signed-in local Chrome browser session via one sh
    - 如果超时报错（Chrome 冷启动较慢），**先等待 3 秒再重试一次 `node "$CLI" status`**；
    - 如果明确提示 **`Chrome is running, but the bridge host ... did not respond`**，再运行一次 `node "$SKILL_DIR/bridge/install-host.mjs"` 并请用户在 `chrome://extensions/` 确认 `Local Chrome CDP Bridge` 已加载且已开启。
 
-## 定位 Skill 目录
+## 定位 Skill 目录（推荐全局安装至 `%USERPROFILE%\.agents\skills\chrome-cdp-bridge` / `~/.agents/skills/chrome-cdp-bridge`）
 
 - **Windows (PowerShell)**:
   ```powershell
   $SKILL_DIR = @(
-    "$PWD\.agents\skills\chrome-cdp-bridge",
     "$env:USERPROFILE\.agents\skills\chrome-cdp-bridge",
+    "$PWD\.agents\skills\chrome-cdp-bridge",
     "$env:USERPROFILE\.gemini\config\skills\chrome-cdp-bridge"
   ) | Where-Object { Test-Path (Join-Path $_ "bridge\cli.mjs") } | Select-Object -First 1
   $CLI = "$SKILL_DIR\bridge\cli.mjs"
   ```
 - **macOS / Linux (bash/zsh)**:
   ```bash
-  for d in "./.agents/skills/chrome-cdp-bridge" "$HOME/.agents/skills/chrome-cdp-bridge" "$HOME/.gemini/config/skills/chrome-cdp-bridge"; do
+  for d in "$HOME/.agents/skills/chrome-cdp-bridge" "./.agents/skills/chrome-cdp-bridge" "$HOME/.gemini/config/skills/chrome-cdp-bridge"; do
     [ -f "$d/bridge/cli.mjs" ] && SKILL_DIR="$d" && break
   done
   CLI="$SKILL_DIR/bridge/cli.mjs"

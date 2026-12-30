@@ -38,7 +38,7 @@ If you are giving this repository to an AI agent (Antigravity, Claude Code, Code
 
 Execute the following steps directly (requires **Node.js 18+** and **Google Chrome 116+**):
 
-1. **Clone into the user's global skills directory** (the repository root *is* the skill directory):
+1. **Clone into the shared global skills directory (strongly recommended)** — install globally under `%USERPROFILE%\.agents\skills` (Windows) / `~/.agents/skills` (macOS/Linux) rather than inside a single workspace, so **every project and every AI harness shares the exact same skill and unpacked Chrome extension** (the repository root *is* the skill directory):
    - **Windows (PowerShell)**:
      ```powershell
      $SKILL_DIR = "$env:USERPROFILE\.agents\skills\chrome-cdp-bridge"
@@ -49,23 +49,26 @@ Execute the following steps directly (requires **Node.js 18+** and **Google Chro
      SKILL_DIR="$HOME/.agents/skills/chrome-cdp-bridge"
      git clone https://github.com/avalon6/chrome-cdp-bridge.git "$SKILL_DIR"
      ```
-   *(If the harness uses `~/.gemini/config/skills/` instead of `~/.agents/skills/`, clone there instead—`SKILL.md` discovers both.)*
+   *(Only use `~/.gemini/config/skills/` if a specific harness does not discover `~/.agents/skills/`.)*
 
 2. **Register the Chrome Native Messaging Host** (current-user only, no admin/sudo required):
    ```bash
    node "$SKILL_DIR/bridge/install-host.mjs"
    ```
+   The script prints a JSON summary containing the exact `extensionDir` path.
    - Windows: generates `bridge/native-host.cmd` + `bridge/com.antigravity.chrome_cdp_bridge.json` and writes `HKCU\Software\Google\Chrome\NativeMessagingHosts\com.antigravity.chrome_cdp_bridge`.
    - macOS: generates `bridge/native-host.sh` and writes `~/Library/Application Support/Google/Chrome/NativeMessagingHosts/com.antigravity.chrome_cdp_bridge.json`.
    - Linux: generates `bridge/native-host.sh` and writes `~/.config/google-chrome/NativeMessagingHosts/com.antigravity.chrome_cdp_bridge.json`.
 
-3. **Ask the user to load the unpacked Chrome extension once** (Chrome blocks silent programmatic extension installs):
-   - Open `chrome://extensions/` in normal Google Chrome.
-   - Enable **Developer mode** (top right).
-   - Click **Load unpacked** and select `<SKILL_DIR>/extension`.
-   - Confirm **Local Chrome CDP Bridge** appears enabled with ID `afmdngompgmdippjnedpcceanpdkcjjd` and zero errors.
+3. **PAUSE here — send the exact `extensionDir` path to the user and wait for confirmation** (Chrome blocks silent programmatic extension installs; **do NOT run Step 4 until the user confirms they loaded the extension**):
+   - Give the user the exact `extensionDir` absolute path printed in Step 2 (e.g. `%USERPROFILE%\.agents\skills\chrome-cdp-bridge\extension`).
+   - Ask the user to do this once in normal Google Chrome:
+     1. Open `chrome://extensions/`.
+     2. Enable **Developer mode** (top right).
+     3. Click **Load unpacked** and select that exact `extensionDir` folder.
+     4. Confirm **Local Chrome CDP Bridge** appears enabled with ID `afmdngompgmdippjnedpcceanpdkcjjd` and zero errors, then reply to continue.
 
-4. **Verify end-to-end connectivity**:
+4. **After the user confirms, verify end-to-end connectivity**:
    ```bash
    node "$SKILL_DIR/bridge/cli.mjs" status
    node "$SKILL_DIR/bridge/cli.mjs" tabs
